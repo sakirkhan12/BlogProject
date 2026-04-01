@@ -25,7 +25,7 @@ export default function CreateBlog() {
       withCredentials: true,
     });
 
-    navigate("/");
+    navigate("/home");
   };
 
   return (
