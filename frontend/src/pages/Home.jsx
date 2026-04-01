@@ -38,6 +38,22 @@ export default function Home() {
     }
   };
 
+  // Publish function
+  const publishBlog = async (id) => {
+    try {
+      await axios.put(
+        `${API}/blogs/publish/${id}`,
+        {},
+        { withCredentials: true }
+      );
+
+      Swal.fire("Published!", "Your blog is published.", "success");
+      fetchBlogs();
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
   return (
     <>
       <Navbar />
@@ -68,8 +84,29 @@ export default function Home() {
 
               <h2 className="font-bold mt-2">{b.title}</h2>
 
+              {/* Published Badge */}
+              {b.isPublished && (
+                <span className="text-green-600 text-sm font-semibold">
+                  Published
+                </span>
+              )}
+
               {/* Buttons */}
               <div className="flex gap-2 mt-3">
+
+                {/* Publish Button (only if NOT published) */}
+                {!b.isPublished && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      publishBlog(b._id);
+                    }}
+                    className="bg-green-500 text-white px-3 py-1 rounded"
+                  >
+                    Publish
+                  </button>
+                )}
+
                 <button
                   onClick={(e) => {
                     e.stopPropagation();

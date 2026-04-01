@@ -108,6 +108,9 @@ exports.deleteBlog = async (req, res) => {
   }
 };
 
+
+
+
 exports.publishBlog = async (req, res) => {
   try {
     const blog = await Blog.findById(req.params.id).populate("author");
@@ -116,17 +119,31 @@ exports.publishBlog = async (req, res) => {
       return res.status(404).json({ msg: "Blog not found" });
     }
 
+    console.log(blog)
     blog.isPublished = true;
     await blog.save();
 
-    await transporter.sendMail({
-      to: blog.author.email,
-      subject: "Blog Published",
-      text: `Your blog "${blog.title}" is published`,
-    });
+    console.log("Published successfully");
 
-    res.json(blog);
+    // ✅ EMAIL SEND
+    if (blog.author && blog.author.email) {
+      await transporter.sendMail({
+        to: process.env.EMAIL_USER,
+        subject: "Blog Published",
+        text: `Your blog "${blog.title}" is published successfully.`,
+      });
+
+      console.log("Email sent to:", blog.author.email);
+    } else {
+      console.log("Author email not found");
+    }
+
+    res.json({
+      msg: "Blog published & email sent",
+      blog,
+    });
   } catch (err) {
+    console.error("Publish Error:", err);
     res.status(500).json({ msg: err.message });
   }
 };
